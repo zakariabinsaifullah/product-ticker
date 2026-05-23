@@ -1,0 +1,21 @@
+{
+  "blocks": {
+    "product_ticker": {
+      "name": "Product Ticker",
+      "settings": {
+        "collection":          { "label": "Collection" },
+        "scroll_direction":    { "label": "Scroll Direction" },
+        "speed":               { "label": "Scroll Speed" },
+        "show_price":          { "label": "Show Price" },
+        "image_size":          { "label": "Image Width" },
+        "card_gap":            { "label": "Gap Between Products" },
+        "card_padding":        { "label": "Card Padding" },
+        "card_radius":         { "label": "Card Radius" },
+        "card_bg_show":        { "label": "Enable Background Color" },
+        "card_bg":             { "label": "Background Color" },
+        "card_border_width":   { "label": "Border Width" },
+        "card_border_color":   { "label": "Border Color" }
+      }
+    }
+  }
+}

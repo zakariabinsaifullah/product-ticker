@@ -1,0 +1,123 @@
+.pdt-ticker {
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.pdt-ticker__track-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.pdt-ticker__track {
+  display: flex;
+  align-items: stretch;
+  gap: var(--pdt-card-gap, 16px);
+  width: max-content;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.pdt-ticker--ready .pdt-ticker__track {
+  animation: pdt-run var(--pdt-speed, 35s) linear infinite;
+  animation-direction: var(--pdt-direction, normal);
+  will-change: transform;
+}
+
+.pdt-ticker--ready .pdt-ticker__track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdt-ticker--ready .pdt-ticker__track {
+    animation: none !important;
+  }
+}
+
+@keyframes pdt-run {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Card — all values from schema controls */
+.pdt-ticker__card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
+  padding: var(--pdt-card-pad, 0px);
+  border-radius: var(--pdt-card-rad, 0px);
+  background: var(--pdt-card-bg, transparent);
+  border: var(--pdt-card-bdr, none);
+  transition: opacity 0.2s ease;
+}
+
+.pdt-ticker__card:hover {
+  opacity: 0.8;
+}
+
+/* Image — size from schema control */
+.pdt-ticker__img-wrap {
+  width: var(--pdt-img-size, 150px);
+  height: var(--pdt-img-size, 150px);
+  min-width: var(--pdt-img-size, 150px);
+  min-height: var(--pdt-img-size, 150px);
+  border-radius: var(--pdt-card-rad, 0px);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pdt-ticker__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Text — fully inherited from theme */
+.pdt-ticker__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 160px;
+}
+
+.pdt-ticker__name {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.4;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
+
+.pdt-ticker__price {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pdt-ticker__compare {
+  opacity: 0.45;
+  text-decoration: line-through;
+  font-size: 0.85em;
+}
+
+.pdt-ticker__empty {
+  opacity: 0.4;
+  font-style: italic;
+  white-space: nowrap;
+  padding: 0 16px;
+}

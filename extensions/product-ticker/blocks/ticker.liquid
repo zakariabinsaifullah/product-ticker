@@ -1,0 +1,162 @@
+{%- liquid
+  assign speed     = block.settings.speed | default: 35
+  assign show_price = block.settings.show_price
+  assign col        = block.settings.collection
+
+  assign img_size   = block.settings.image_size
+  assign card_pad   = block.settings.card_padding
+  assign card_rad   = block.settings.card_radius
+  assign card_bg    = block.settings.card_bg
+  assign card_bdr   = block.settings.card_border_color
+  assign card_bdr_w = block.settings.card_border_width
+  assign card_gap   = block.settings.card_gap
+-%}
+
+{{ 'product-ticker.css' | asset_url | stylesheet_tag }}
+
+<div
+  class="pdt-ticker"
+  id="pdt-ticker-{{ block.id }}"
+  role="marquee"
+  aria-label="Product Ticker"
+  aria-live="off"
+  style="
+    --pdt-speed:     {{ speed }}s;
+    --pdt-direction: {{ block.settings.scroll_direction }};
+    --pdt-img-size:  {{ img_size }}px;
+    --pdt-card-pad:  {{ card_pad }}px;
+    --pdt-card-rad:  {{ card_rad }}px;
+    --pdt-card-bg:   {% if block.settings.card_bg_show and card_bg != blank %}{{ card_bg }}{% else %}transparent{% endif %};
+    --pdt-card-bdr:  {{ card_bdr_w }}px solid {% if card_bdr != blank %}{{ card_bdr }}{% else %}transparent{% endif %};
+    --pdt-card-gap:  {{ card_gap }}px;
+  "
+  data-collection="{{ col.handle | escape }}"
+  data-show-price="{{ show_price }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="pdt-ticker__track-wrap">
+    <div class="pdt-ticker__track">
+
+      {%- if col.handle == blank -%}
+        <span class="pdt-ticker__empty">Select a collection to show products.</span>
+      {%- endif -%}
+
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'product-ticker.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Product Ticker",
+  "target": "section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "header",
+      "content": "Ticker Settings"
+    },
+    {
+      "type": "select",
+      "id": "scroll_direction",
+      "label": "Scroll Direction",
+      "options": [
+        { "value": "normal",  "label": "Left" },
+        { "value": "reverse", "label": "Right" }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll Speed",
+      "default": 35
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show Price",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap Between Products",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Card Style"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Image Width",
+      "min": 40,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 32,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Radius",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "card_bg_show",
+      "label": "Enable Background Color",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Background Color"
+    },
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Border Width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Border Color"
+    }
+  ]
+}
+{% endschema %}

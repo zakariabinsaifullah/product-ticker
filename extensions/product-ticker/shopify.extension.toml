@@ -1,0 +1,6 @@
+api_version = "2026-04"
+
+name = "Product Ticker"
+handle = "product-ticker"
+type = "theme"
+uid = "ad9523dd-e6e2-9af4-7b76-b7ead327157c"
