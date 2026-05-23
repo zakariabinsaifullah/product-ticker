@@ -1,3 +1,4 @@
+/* ── Ticker outer ── */
 .pdt-ticker {
   width: 100%;
   overflow: hidden;
@@ -9,13 +10,13 @@
   overflow: hidden;
 }
 
+/* ── Scrolling track ── */
 .pdt-ticker__track {
   display: flex;
-  align-items: stretch;
-  gap: var(--pdt-card-gap, 16px);
+  align-items: flex-start;
+  gap: var(--pdt-card-gap, 20px);
   width: max-content;
-  padding-left: 16px;
-  padding-right: 16px;
+  padding: 0 24px;
 }
 
 .pdt-ticker--ready .pdt-ticker__track {
@@ -39,37 +40,33 @@
   to   { transform: translateX(-50%); }
 }
 
-/* Card — all values from schema controls */
+/* ── Card: image → title → (price + button) ── */
+/* width set by JS based on visible_products setting */
 .pdt-ticker__card {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   flex-shrink: 0;
-  text-decoration: none;
   color: inherit;
   padding: var(--pdt-card-pad, 0px);
-  border-radius: var(--pdt-card-rad, 0px);
   background: var(--pdt-card-bg, transparent);
   border: var(--pdt-card-bdr, none);
   transition: opacity 0.2s ease;
+  box-sizing: border-box;
 }
-
 .pdt-ticker__card:hover {
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
-/* Image — size from schema control */
+/* ── Square image wrap — width/height set by JS ── */
 .pdt-ticker__img-wrap {
-  width: var(--pdt-img-size, 150px);
-  height: var(--pdt-img-size, 150px);
-  min-width: var(--pdt-img-size, 150px);
-  min-height: var(--pdt-img-size, 150px);
-  border-radius: var(--pdt-card-rad, 0px);
+  display: block;
+  position: relative;
+  border-radius: var(--pdt-card-rad, 8px);
   overflow: hidden;
+  background: #ebebeb;
   flex-shrink: 0;
 }
-
 .pdt-ticker__img-wrap img {
   width: 100%;
   height: 100%;
@@ -77,20 +74,33 @@
   display: block;
 }
 
-/* Text — fully inherited from theme */
+
+/* ── Body: left col (title+price) | right (button) ── */
 .pdt-ticker__body {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ── Left column ── */
+.pdt-ticker__left {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 160px;
+  min-width: 0;
+  flex: 1;
 }
 
+/* ── Title ── */
 .pdt-ticker__name {
   margin: 0;
-  font-size: inherit;
-  font-weight: inherit;
+  font-size: var(--pdt-title-size, 14px);
+  font-weight: 400;
   line-height: 1.4;
-  color: inherit;
+  color: var(--pdt-title-color, inherit);
+  text-decoration: none;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -99,22 +109,54 @@
   white-space: normal;
 }
 
+/* ── Price group ── */
 .pdt-ticker__price {
-  margin: 0;
-  font-size: inherit;
-  color: inherit;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
+
 .pdt-ticker__compare {
-  opacity: 0.45;
+  font-size: calc(var(--pdt-price-size, 14px) * 0.9);
+  color: #9ca3af;
   text-decoration: line-through;
-  font-size: 0.85em;
 }
 
+.pdt-ticker__sale-price {
+  font-size: var(--pdt-price-size, 14px);
+  font-weight: 700;
+  color: var(--pdt-price-color, inherit);
+}
+
+/* ── Button ── */
+.pdt-ticker__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  align-self: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: var(--pdt-btn-pad-v, 9px) var(--pdt-btn-pad-h, 18px);
+  font-size: var(--pdt-btn-size, 12px);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--pdt-btn-bg, #1a1a1a);
+  color: var(--pdt-btn-color, #ffffff);
+  border-radius: var(--pdt-btn-rad, 6px);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s;
+  box-sizing: border-box;
+}
+.pdt-ticker__btn:hover {
+  opacity: 0.85;
+}
+
+/* ── Empty state ── */
 .pdt-ticker__empty {
   opacity: 0.4;
   font-style: italic;

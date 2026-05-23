@@ -1,15 +1,31 @@
 {%- liquid
-  assign speed     = block.settings.speed | default: 35
-  assign show_price = block.settings.show_price
-  assign col        = block.settings.collection
+  assign speed       = block.settings.speed | default: 35
+  assign show_price  = block.settings.show_price
+  assign col         = block.settings.collection
+  assign visible     = block.settings.visible_products | default: 3
 
-  assign img_size   = block.settings.image_size
-  assign card_pad   = block.settings.card_padding
-  assign card_rad   = block.settings.card_radius
-  assign card_bg    = block.settings.card_bg
-  assign card_bdr   = block.settings.card_border_color
-  assign card_bdr_w = block.settings.card_border_width
-  assign card_gap   = block.settings.card_gap
+  assign card_pad    = block.settings.card_padding
+  assign card_rad    = block.settings.card_radius
+  assign card_bg     = block.settings.card_bg
+  assign card_bdr    = block.settings.card_border_color
+  assign card_bdr_w  = block.settings.card_border_width
+  assign card_gap    = block.settings.card_gap
+
+  assign title_size  = block.settings.title_font_size | default: 14
+  assign title_color = block.settings.title_color
+
+  assign price_size  = block.settings.price_font_size | default: 14
+  assign price_color = block.settings.price_color
+
+  assign show_btn    = block.settings.show_button
+  assign btn_text    = block.settings.button_text | default: 'Shop Now'
+  assign btn_bg      = block.settings.button_bg | default: '#1a1a1a'
+  assign btn_color   = block.settings.button_text_color | default: '#ffffff'
+  assign btn_rad     = block.settings.button_radius | default: 6
+  assign btn_size    = block.settings.button_font_size | default: 12
+  assign btn_pad_v   = block.settings.button_padding_v | default: 9
+  assign btn_pad_h   = block.settings.button_padding_h | default: 18
+  assign btn_link    = block.settings.button_link
 -%}
 
 {{ 'product-ticker.css' | asset_url | stylesheet_tag }}
@@ -21,27 +37,69 @@
   aria-label="Product Ticker"
   aria-live="off"
   style="
-    --pdt-speed:     {{ speed }}s;
-    --pdt-direction: {{ block.settings.scroll_direction }};
-    --pdt-img-size:  {{ img_size }}px;
-    --pdt-card-pad:  {{ card_pad }}px;
-    --pdt-card-rad:  {{ card_rad }}px;
-    --pdt-card-bg:   {% if block.settings.card_bg_show and card_bg != blank %}{{ card_bg }}{% else %}transparent{% endif %};
-    --pdt-card-bdr:  {{ card_bdr_w }}px solid {% if card_bdr != blank %}{{ card_bdr }}{% else %}transparent{% endif %};
-    --pdt-card-gap:  {{ card_gap }}px;
+    --pdt-speed:       {{ speed }}s;
+    --pdt-direction:   {{ block.settings.scroll_direction }};
+    --pdt-card-pad:    {{ card_pad }}px;
+    --pdt-card-rad:    {{ card_rad }}px;
+    --pdt-card-bg:     {% if block.settings.card_bg_show and card_bg != blank %}{{ card_bg }}{% else %}transparent{% endif %};
+    --pdt-card-bdr:    {{ card_bdr_w }}px solid {% if card_bdr != blank %}{{ card_bdr }}{% else %}transparent{% endif %};
+    --pdt-card-gap:    {{ card_gap }}px;
+    --pdt-title-size:  {{ title_size }}px;
+    --pdt-title-color: {% if title_color != blank %}{{ title_color }}{% else %}inherit{% endif %};
+    --pdt-price-size:  {{ price_size }}px;
+    --pdt-price-color: {% if price_color != blank %}{{ price_color }}{% else %}inherit{% endif %};
+    --pdt-btn-bg:      {{ btn_bg }};
+    --pdt-btn-color:   {{ btn_color }};
+    --pdt-btn-rad:     {{ btn_rad }}px;
+    --pdt-btn-size:    {{ btn_size }}px;
+    --pdt-btn-pad-v:   {{ btn_pad_v }}px;
+    --pdt-btn-pad-h:   {{ btn_pad_h }}px;
   "
   data-collection="{{ col.handle | escape }}"
   data-show-price="{{ show_price }}"
+  data-show-button="{{ show_btn }}"
+  data-button-text="{{ btn_text | escape }}"
+  data-button-link="{{ btn_link | escape }}"
+  data-visible="{{ visible }}"
+  data-gap="{{ card_gap | default: 20 }}"
   {{ block.shopify_attributes }}
 >
   <div class="pdt-ticker__track-wrap">
-    <div class="pdt-ticker__track">
-
-      {%- if col.handle == blank -%}
-        <span class="pdt-ticker__empty">Select a collection to show products.</span>
-      {%- endif -%}
-
-    </div>
+  <div class="pdt-ticker__track">
+    {%- if col == blank or col.handle == blank -%}
+      <span class="pdt-ticker__empty">Select a collection to show products.</span>
+    {%- else -%}
+      {%- for product in col.products limit: 50 -%}
+        {%- assign price_var = product.selected_or_first_available_variant -%}
+        {%- assign compare_price = price_var.compare_at_price -%}
+        <div class="pdt-ticker__card" data-product-handle="{{ product.handle }}">
+          {%- if product.featured_media -%}
+            <a href="{{ product.url }}" class="pdt-ticker__img-wrap" aria-label="{{ product.title | escape }}">
+              {{ product.featured_media | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '200px', widths: '200, 400, 600' }}
+            </a>
+          {%- endif -%}
+          <div class="pdt-ticker__body">
+            <div class="pdt-ticker__left">
+              <a href="{{ product.url }}" class="pdt-ticker__name">{{ product.title }}</a>
+              {%- if show_price -%}
+                <div class="pdt-ticker__price">
+                  {%- if compare_price and compare_price > price_var.price -%}
+                    <s class="pdt-ticker__compare">{{ compare_price | money }}</s>
+                  {%- endif -%}
+                  <span class="pdt-ticker__sale-price">{{ price_var.price | money }}</span>
+                </div>
+              {%- endif -%}
+            </div>
+            {%- if show_btn -%}
+              <a href="{{ btn_link | default: product.url }}" class="pdt-ticker__btn">{{ btn_text }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- else -%}
+        <span class="pdt-ticker__empty">No products in this collection yet.</span>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
   </div>
 </div>
 
@@ -82,6 +140,15 @@
       "default": 35
     },
     {
+      "type": "range",
+      "id": "visible_products",
+      "label": "Products Visible at Once",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
       "type": "checkbox",
       "id": "show_price",
       "label": "Show Price",
@@ -95,21 +162,122 @@
       "max": 80,
       "step": 4,
       "unit": "px",
-      "default": 16
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Title Style"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Color"
+    },
+    {
+      "type": "header",
+      "content": "Price Style"
+    },
+    {
+      "type": "range",
+      "id": "price_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Color"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Show Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "range",
+      "id": "button_padding_v",
+      "label": "Padding Top / Bottom",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "button_padding_h",
+      "label": "Padding Left / Right",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font Size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Background Color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Border Radius",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 6
     },
     {
       "type": "header",
       "content": "Card Style"
-    },
-    {
-      "type": "range",
-      "id": "image_size",
-      "label": "Image Width",
-      "min": 40,
-      "max": 400,
-      "step": 10,
-      "unit": "px",
-      "default": 150
     },
     {
       "type": "range",
@@ -124,23 +292,23 @@
     {
       "type": "range",
       "id": "card_radius",
-      "label": "Radius",
+      "label": "Image Radius",
       "min": 0,
       "max": 32,
       "step": 2,
       "unit": "px",
-      "default": 0
+      "default": 8
     },
     {
       "type": "checkbox",
       "id": "card_bg_show",
-      "label": "Enable Background Color",
+      "label": "Enable Card Background",
       "default": false
     },
     {
       "type": "color",
       "id": "card_bg",
-      "label": "Background Color"
+      "label": "Card Background Color"
     },
     {
       "type": "range",

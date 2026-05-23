@@ -107,6 +107,14 @@ export default function DocumentationPage() {
         </s-paragraph>
 
         <s-paragraph>
+          <strong>Products Visible at Once</strong>
+        </s-paragraph>
+        <s-paragraph>
+          Controls how many product cards are visible across the ticker width. Range:{" "}
+          <strong>1 to 8 products</strong>, default <strong>3 products</strong>.
+        </s-paragraph>
+
+        <s-paragraph>
           <strong>Show Price</strong>
         </s-paragraph>
         <s-paragraph>
@@ -123,12 +131,11 @@ export default function DocumentationPage() {
         </s-paragraph>
 
         <s-paragraph>
-          <strong>Image Width</strong>
+          <strong>Image Radius</strong>
         </s-paragraph>
         <s-paragraph>
-          Controls the width of the product image inside each card. Range:{" "}
-          <strong>40px to 400px</strong>, default <strong>150px</strong>. Increase this to make
-          product images more prominent.
+          Rounds the corners of each product image. Range: <strong>0 to 32px</strong>, default{" "}
+          <strong>8px</strong>.
         </s-paragraph>
 
         <s-paragraph>
@@ -140,11 +147,11 @@ export default function DocumentationPage() {
         </s-paragraph>
 
         <s-paragraph>
-          <strong>Card Radius</strong>
+          <strong>Button Settings</strong>
         </s-paragraph>
         <s-paragraph>
-          Rounds the corners of each product card. Range: <strong>0 to 32px</strong>, default{" "}
-          <strong>0px</strong>. A value of 8–12px gives a modern rounded card style.
+          Choose whether to show the Shop Now button, edit its label, set an optional button link,
+          and customize its spacing, font size, colors, and radius.
         </s-paragraph>
 
         <s-paragraph>
