@@ -27,7 +27,9 @@
         "card_bg_show":        { "label": "Enable Card Background" },
         "card_bg":             { "label": "Card Background Color" },
         "card_border_width":   { "label": "Border Width" },
-        "card_border_color":   { "label": "Border Color" }
+        "card_border_color":   { "label": "Border Color" },
+        "padding_top":         { "label": "Padding Top" },
+        "padding_bottom":      { "label": "Padding Bottom" }
       }
     }
   }

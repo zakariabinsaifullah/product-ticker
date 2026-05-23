@@ -39,6 +39,12 @@ export default function DocumentationPage() {
 
       {/* ── Adding to Theme ── */}
       <s-section heading="Adding the Ticker to Your Store">
+        <s-paragraph>
+          The fastest way to add Product Ticker is to use the button on the{" "}
+          <s-link href="/app">Dashboard page</s-link> — it opens your Theme Editor with the block
+          ready to insert in one click.
+        </s-paragraph>
+        <s-paragraph>To add it manually:</s-paragraph>
         <s-ordered-list>
           <s-list-item>
             In your Shopify Admin, go to <strong>Online Store</strong> → <strong>Themes</strong>
@@ -282,13 +288,16 @@ export default function DocumentationPage() {
             <strong>Show Price</strong> — toggle on / off
           </s-list-item>
           <s-list-item>
-            <strong>Image Width</strong> — 40px to 400px, default 150px
+            <strong>Max Product Width</strong> — 120px to 500px, default 260px
+          </s-list-item>
+          <s-list-item>
+            <strong>Padding Top / Bottom</strong> — 0 to 80px, default 0px
           </s-list-item>
           <s-list-item>
             <strong>Card Padding</strong> — 0 to 32px, default 0px
           </s-list-item>
           <s-list-item>
-            <strong>Card Radius</strong> — 0 to 32px, default 0px
+            <strong>Image Radius</strong> — 0 to 32px, default 8px
           </s-list-item>
           <s-list-item>
             <strong>Background Color</strong> — enable toggle + color picker

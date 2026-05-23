@@ -1,118 +1,80 @@
 (function () {
+  function setFullWidth(wrapper) {
+    requestAnimationFrame(function () {
+      wrapper.style.marginLeft = '';
+      wrapper.style.width = '';
+      var rect = wrapper.getBoundingClientRect();
+      var offsetLeft = rect.left + (window.pageXOffset || document.documentElement.scrollLeft);
+      wrapper.style.marginLeft = '-' + offsetLeft + 'px';
+      wrapper.style.width = window.innerWidth + 'px';
+    });
+  }
+
   function initTicker(wrapper) {
     if (wrapper.dataset.pdtReady === '1') return;
-    wrapper.dataset.pdtReady = '1';
 
-    var visible = parseInt(wrapper.dataset.visible, 10) || 3;
-    var gap     = parseInt(wrapper.dataset.gap, 10) || 20;
-    var track   = wrapper.querySelector('.pdt-ticker__track');
-
+    var track = wrapper.querySelector('.pdt-ticker__track');
     if (!track) return;
 
     track.querySelectorAll('[data-pdt-clone="1"]').forEach(function (clone) {
       clone.remove();
     });
 
-    var existingCards = track.querySelectorAll('.pdt-ticker__card');
-    if (!existingCards.length) return;
+    var cards = track.querySelectorAll('.pdt-ticker__card');
+    if (!cards.length) return;
 
-    var started = false;
+    var originals = Array.prototype.slice.call(cards);
+    var minCards = Math.max(8, originals.length * 2);
 
-    function getCardSize() {
-      var w = wrapper.offsetWidth;
-      if (w < 100) return 0;
-      return Math.max(80, Math.floor((w - gap * (visible - 1)) / visible));
-    }
-
-    function applySizes(cardSize) {
-      var cards = track.querySelectorAll('.pdt-ticker__card');
-      for (var i = 0; i < cards.length; i++) {
-        cards[i].style.width = cardSize + 'px';
-        var imgWrap = cards[i].querySelector('.pdt-ticker__img-wrap');
-        if (imgWrap) {
-          imgWrap.style.width  = cardSize + 'px';
-          imgWrap.style.height = cardSize + 'px';
-        }
-        var body = cards[i].querySelector('.pdt-ticker__body');
-        if (body) {
-          body.style.width = cardSize + 'px';
-        }
-      }
-    }
-
-    function cloneForSeamless(cardSize) {
-      var count = existingCards.length;
-      var minCards = 8;
-      if (count < minCards) {
-        var original = [];
-        for (var i = 0; i < count; i++) {
-          original.push(existingCards[i]);
-        }
-        while (track.children.length < minCards) {
-          for (var j = 0; j < original.length; j++) {
-            var clone = original[j].cloneNode(true);
-            clone.dataset.pdtClone = '1';
-            track.appendChild(clone);
-          }
-        }
-      }
-      var currentCards = track.querySelectorAll('.pdt-ticker__card');
-      var half = currentCards.length;
-      for (var k = 0; k < half; k++) {
-        var loopClone = currentCards[k].cloneNode(true);
-        loopClone.dataset.pdtClone = '1';
-        track.appendChild(loopClone);
-      }
-      applySizes(cardSize);
-    }
-
-    function tryStart() {
-      var cs = getCardSize();
-      if (cs > 0 && !started) {
-        applySizes(cs);
-        cloneForSeamless(cs);
-        wrapper.classList.add('pdt-ticker--ready');
-        started = true;
-      }
-    }
-
-    tryStart();
-
-    if (window.ResizeObserver) {
-      var ro = new ResizeObserver(function () {
-        var cs = getCardSize();
-        if (cs > 0 && started) {
-          applySizes(cs);
-        } else if (cs > 0 && !started) {
-          tryStart();
-        }
+    while (track.querySelectorAll('.pdt-ticker__card').length < minCards) {
+      originals.forEach(function (card) {
+        var clone = card.cloneNode(true);
+        clone.dataset.pdtClone = '1';
+        track.appendChild(clone);
       });
-      ro.observe(wrapper);
     }
+
+    Array.prototype.slice.call(track.querySelectorAll('.pdt-ticker__card')).forEach(function (card) {
+      var clone = card.cloneNode(true);
+      clone.dataset.pdtClone = '1';
+      track.appendChild(clone);
+    });
+
+    setFullWidth(wrapper);
+    wrapper.dataset.pdtReady = '1';
+    wrapper.classList.add('pdt-ticker--ready');
   }
 
-  function initAll() {
-    document.querySelectorAll('.pdt-ticker').forEach(initTicker);
+  function initAll(root) {
+    (root || document).querySelectorAll('.pdt-ticker').forEach(initTicker);
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAll);
+    document.addEventListener('DOMContentLoaded', function () {
+      initAll(document);
+    });
   } else {
-    initAll();
+    initAll(document);
   }
 
-  document.addEventListener('shopify:section:load', function (e) {
-    e.target.querySelectorAll('.pdt-ticker').forEach(function (el) {
-      delete el.dataset.pdtReady;
-      initTicker(el);
-    });
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      document.querySelectorAll('.pdt-ticker[data-pdt-ready="1"]').forEach(setFullWidth);
+    }, 100);
   });
 
-  document.addEventListener('shopify:block:select', function (e) {
-    var wrapper = e.target.closest('.pdt-ticker');
-    if (wrapper) {
-      delete wrapper.dataset.pdtReady;
-      initTicker(wrapper);
-    }
+  document.addEventListener('shopify:section:load', function (event) {
+    initAll(event.target);
+  });
+
+  document.addEventListener('shopify:section:select', function (event) {
+    initAll(event.target);
+  });
+
+  document.addEventListener('shopify:block:select', function (event) {
+    var wrapper = event.target.closest && event.target.closest('.pdt-ticker');
+    if (wrapper) initTicker(wrapper);
   });
 })();

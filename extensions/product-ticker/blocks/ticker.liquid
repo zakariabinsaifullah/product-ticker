@@ -3,6 +3,7 @@
   assign show_price  = block.settings.show_price
   assign col         = block.settings.collection
   assign visible     = block.settings.visible_products | default: 3
+  assign max_product_width = block.settings.max_product_width | default: 260
 
   assign card_pad    = block.settings.card_padding
   assign card_rad    = block.settings.card_radius
@@ -10,6 +11,8 @@
   assign card_bdr    = block.settings.card_border_color
   assign card_bdr_w  = block.settings.card_border_width
   assign card_gap    = block.settings.card_gap
+  assign visible_gap_count = visible | minus: 1
+  assign visible_gap_total = card_gap | times: visible_gap_count
 
   assign title_size  = block.settings.title_font_size | default: 14
   assign title_color = block.settings.title_color
@@ -26,6 +29,9 @@
   assign btn_pad_v   = block.settings.button_padding_v | default: 9
   assign btn_pad_h   = block.settings.button_padding_h | default: 18
   assign btn_link    = block.settings.button_link
+
+  assign pad_top     = block.settings.padding_top | default: 0
+  assign pad_bottom  = block.settings.padding_bottom | default: 0
 -%}
 
 {{ 'product-ticker.css' | asset_url | stylesheet_tag }}
@@ -44,6 +50,8 @@
     --pdt-card-bg:     {% if block.settings.card_bg_show and card_bg != blank %}{{ card_bg }}{% else %}transparent{% endif %};
     --pdt-card-bdr:    {{ card_bdr_w }}px solid {% if card_bdr != blank %}{{ card_bdr }}{% else %}transparent{% endif %};
     --pdt-card-gap:    {{ card_gap }}px;
+    --pdt-visible:     {{ visible }};
+    --pdt-visible-gap-total: {{ visible_gap_total }}px;
     --pdt-title-size:  {{ title_size }}px;
     --pdt-title-color: {% if title_color != blank %}{{ title_color }}{% else %}inherit{% endif %};
     --pdt-price-size:  {{ price_size }}px;
@@ -54,6 +62,9 @@
     --pdt-btn-size:    {{ btn_size }}px;
     --pdt-btn-pad-v:   {{ btn_pad_v }}px;
     --pdt-btn-pad-h:   {{ btn_pad_h }}px;
+    --pdt-max-product-width: {{ max_product_width }}px;
+    --pdt-padding-top:    {{ pad_top }}px;
+    --pdt-padding-bottom: {{ pad_bottom }}px;
   "
   data-collection="{{ col.handle | escape }}"
   data-show-price="{{ show_price }}"
@@ -62,6 +73,7 @@
   data-button-link="{{ btn_link | escape }}"
   data-visible="{{ visible }}"
   data-gap="{{ card_gap | default: 20 }}"
+  data-max-product-width="{{ max_product_width }}"
   {{ block.shopify_attributes }}
 >
   <div class="pdt-ticker__track-wrap">
@@ -76,6 +88,10 @@
           {%- if product.featured_media -%}
             <a href="{{ product.url }}" class="pdt-ticker__img-wrap" aria-label="{{ product.title | escape }}">
               {{ product.featured_media | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '200px', widths: '200, 400, 600' }}
+            </a>
+          {%- else -%}
+            <a href="{{ product.url }}" class="pdt-ticker__img-wrap pdt-ticker__img-wrap--empty" aria-label="{{ product.title | escape }}">
+              <span>{{ product.title | slice: 0, 1 }}</span>
             </a>
           {%- endif -%}
           <div class="pdt-ticker__body">
@@ -117,6 +133,30 @@
     },
     {
       "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
       "content": "Ticker Settings"
     },
     {
@@ -147,6 +187,16 @@
       "max": 8,
       "step": 1,
       "default": 3
+    },
+    {
+      "type": "range",
+      "id": "max_product_width",
+      "label": "Max Product Width",
+      "min": 120,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 260
     },
     {
       "type": "checkbox",

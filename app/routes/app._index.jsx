@@ -3,7 +3,7 @@ import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 
 export const loader = async ({ request }) => {
-  const { admin } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
   try {
     const response = await admin.graphql(`
       #graphql
@@ -42,11 +42,15 @@ export const loader = async ({ request }) => {
     return {
       products: data?.products?.nodes || [],
       previewError: errors?.length ? "Products could not be loaded for this preview." : null,
+      shop: session.shop,
+      apiKey: process.env.SHOPIFY_API_KEY || "",
     };
   } catch {
     return {
       products: [],
       previewError: "Products could not be loaded for this preview.",
+      shop: session.shop,
+      apiKey: process.env.SHOPIFY_API_KEY || "",
     };
   }
 };
@@ -69,7 +73,8 @@ function formatMoney(money) {
 }
 
 export default function Index() {
-  const { products, previewError } = useLoaderData();
+  const { products, previewError, shop, apiKey } = useLoaderData();
+  const deepLink = `https://${shop}/admin/themes/current/editor?template=index&addAppBlockId=${apiKey}/product-ticker`;
   const realProducts = products.map((product, index) => {
     const price = product.priceRangeV2?.minVariantPrice;
     const compareAt = product.compareAtPriceRange?.minVariantCompareAtPrice;
@@ -295,6 +300,9 @@ export default function Index() {
 
       {/* ── Aside: Quick Steps ── */}
       <s-section slot="aside" heading="Add to Your Store">
+        <s-paragraph>Click the button below to open your Theme Editor with Product Ticker ready to add — no manual navigation needed.</s-paragraph>
+        <s-button href={deepLink} variant="primary" target="_blank">Open Theme Editor →</s-button>
+        <s-paragraph>Or do it manually:</s-paragraph>
         <s-ordered-list>
           <s-list-item>Go to <strong>Online Store → Themes → Customize</strong></s-list-item>
           <s-list-item>Click <strong>Add block</strong> and select <strong>Product Ticker</strong></s-list-item>
