@@ -2,7 +2,7 @@
 
 client_id = "baac838690f1580f83c860b18ace9987"
 name = "Product Ticker"
-application_url = "https://example.com"
+application_url = "https://product-ticker.onrender.com"
 embedded = true
 
 [access_scopes]
@@ -32,7 +32,7 @@ api_version = "2026-04"
   compliance_topics = [ "shop/redact" ]
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://product-ticker.onrender.com/auth/callback" ]
 
 [build]
 automatically_update_urls_on_dev = true
