@@ -98,7 +98,7 @@ export default function Index() {
   const hasRealProducts = realProducts.length > 0;
 
   return (
-    <s-page heading="Product Ticker">
+    <s-page heading="Product Ticker" inlineSize="large">
       <style>{`
         @keyframes pdtScroll {
           from { transform: translateX(0); }
