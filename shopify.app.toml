@@ -6,7 +6,11 @@ application_url = "https://product-ticker-production.up.railway.app"
 embedded = true
 
 [access_scopes]
-scopes = "read_products"
+scopes = "read_products,read_files"
+
+# The Free/Pro plan flag is an app-data metafield on the AppInstallation.
+# Those cannot be declared here — the app writes it with metafieldsSet.
+# See app/plan.server.js
 
 [webhooks]
 api_version = "2026-04"
@@ -14,6 +18,10 @@ api_version = "2026-04"
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/uninstalled"
   topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/subscriptions_update"
+  topics = [ "app_subscriptions/update" ]
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/scopes_update"

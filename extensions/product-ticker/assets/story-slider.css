@@ -1,0 +1,289 @@
+/* ── Rail of story circles ── */
+.pdt-stories {
+  box-sizing: border-box;
+  padding-top: var(--pdt-story-pad-top, 16px);
+  padding-bottom: var(--pdt-story-pad-bottom, 16px);
+  color: rgb(var(--color-foreground, 18, 18, 18));
+}
+
+.pdt-stories__heading {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pdt-stories__rail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pdt-stories__rail::-webkit-scrollbar { display: none; }
+
+.pdt-stories__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  width: calc(var(--pdt-story-size, 76px) + 12px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.pdt-stories__ring {
+  display: block;
+  width: var(--pdt-story-size, 76px);
+  height: var(--pdt-story-size, 76px);
+  border-radius: 50%;
+  padding: 3px;
+  background: var(--pdt-story-ring, #d62976);
+  background: conic-gradient(from 180deg, var(--pdt-story-ring, #d62976), #f7b733, var(--pdt-story-ring, #d62976));
+  transition: transform 0.15s ease;
+}
+.pdt-stories__item:hover .pdt-stories__ring { transform: scale(1.04); }
+.pdt-stories__item:focus-visible .pdt-stories__ring { outline: 2px solid currentColor; outline-offset: 2px; }
+.pdt-stories__item[data-pdt-seen="1"] .pdt-stories__ring { background: #c9cccf; }
+
+.pdt-stories__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ebebeb;
+  border: 2px solid rgb(var(--color-background, 255, 255, 255));
+  box-sizing: border-box;
+}
+.pdt-stories__avatar--empty { font-weight: 700; color: #555; text-transform: uppercase; }
+
+.pdt-stories__name {
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.pdt-stories__empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #c9cccf;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #6d7175;
+  text-align: center;
+}
+
+/* ── Fullscreen viewer ── */
+.pdt-sv {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  background: rgba(20, 20, 20, 0.55);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.pdt-sv[data-open="1"] { display: flex; }
+
+.pdt-sv__stage {
+  position: relative;
+  width: min(430px, 100%);
+  height: min(92vh, 820px);
+  background: #000;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.pdt-sv__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  display: block;
+}
+
+/* ── Progress bars ── */
+.pdt-sv__bars {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  gap: 4px;
+  padding: 10px 12px 0;
+  z-index: 4;
+}
+.pdt-sv__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+}
+.pdt-sv__bar span { display: block; height: 100%; width: 0; background: #fff; }
+.pdt-sv__bar[data-state="done"] span { width: 100%; }
+
+/* ── Play / mute / close cluster ── */
+.pdt-sv__controls {
+  position: absolute;
+  top: 22px; right: 14px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+}
+.pdt-sv__ctl {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pdt-sv__ctl:hover { background: rgba(0, 0, 0, 0.62); }
+.pdt-sv__ctl svg { width: 19px; height: 19px; fill: currentColor; }
+
+/* ── Invisible tap zones for touch ── */
+.pdt-sv__tap {
+  position: absolute;
+  top: 60px;
+  bottom: 150px;
+  z-index: 3;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pdt-sv__tap--prev { left: 0; width: 30%; }
+.pdt-sv__tap--next { right: 0; width: 70%; }
+
+/* ── Outside navigation arrows ── */
+.pdt-sv__arrow {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.pdt-sv__arrow svg { width: 20px; height: 20px; fill: currentColor; }
+.pdt-sv__arrow:hover { transform: scale(1.07); }
+.pdt-sv__arrow:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+/* ── Frosted product card + Add to Cart ── */
+.pdt-sv__footer {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+}
+
+.pdt-sv__product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  text-decoration: none;
+  color: #fff;
+}
+.pdt-sv__thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+.pdt-sv__meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pdt-sv__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+.pdt-sv__price { font-size: 13px; opacity: 0.9; }
+
+.pdt-sv__cart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pdt-sv__cart:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
+.pdt-sv__cart:disabled { opacity: 0.5; cursor: default; }
+.pdt-sv__cart svg { width: 17px; height: 17px; fill: currentColor; }
+.pdt-sv__cart[data-state="done"] { background: rgba(0, 168, 107, 0.75); border-color: transparent; }
+.pdt-sv__cart[data-state="error"] { background: rgba(215, 44, 13, 0.75); border-color: transparent; }
+
+body.pdt-story-open { overflow: hidden; }
+
+/* On phones the stage fills the screen, so the outside arrows have nowhere to
+   sit — the tap zones take over. */
+@media screen and (max-width: 900px) {
+  .pdt-sv { gap: 0; padding: 0; }
+  .pdt-sv__arrow { display: none; }
+  .pdt-sv__stage { width: 100%; height: 100dvh; border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdt-sv__arrow:hover { transform: none; }
+}

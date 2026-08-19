@@ -2,10 +2,24 @@ import "@shopify/shopify-app-react-router/adapters/node";
 import {
   ApiVersion,
   AppDistribution,
+  BillingInterval,
   shopifyApp,
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+import { PRO_ANNUAL_PRICE_USD, PRO_MONTHLY_PRICE_USD } from "./plan";
+
+export const PRO_MONTHLY_PLAN = "Pro Monthly";
+export const PRO_ANNUAL_PLAN = "Pro Annual";
+
+// Either subscription unlocks Pro. billing.check matches on these names, so
+// renaming one would orphan every existing subscription on it.
+export const PRO_PLANS = [PRO_MONTHLY_PLAN, PRO_ANNUAL_PLAN];
+
+// Test charges are never actually billed. Dev stores can only take test charges,
+// and the live Railway deployment must only take real ones.
+// eslint-disable-next-line no-undef
+export const isTestBilling = process.env.NODE_ENV !== "production";
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
@@ -16,6 +30,26 @@ const shopify = shopifyApp({
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,
+  billing: {
+    [PRO_MONTHLY_PLAN]: {
+      lineItems: [
+        {
+          amount: PRO_MONTHLY_PRICE_USD,
+          currencyCode: "USD",
+          interval: BillingInterval.Every30Days,
+        },
+      ],
+    },
+    [PRO_ANNUAL_PLAN]: {
+      lineItems: [
+        {
+          amount: PRO_ANNUAL_PRICE_USD,
+          currencyCode: "USD",
+          interval: BillingInterval.Annual,
+        },
+      ],
+    },
+  },
   future: {
     expiringOfflineAccessTokens: true,
   },

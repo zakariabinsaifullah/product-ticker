@@ -1,6 +1,13 @@
 import { boundary } from "@shopify/shopify-app-react-router/server";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useRouteLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
+import {
+  FREE_PRODUCT_LIMIT,
+  PRO,
+  PRO_MONTHLY_PRICE_USD,
+  PRO_PRODUCT_LIMIT,
+  PRO_STORY_LIMIT,
+} from "../plan";
 
 export const loader = async ({ request }) => {
   const { admin, session } = await authenticate.admin(request);
@@ -43,6 +50,7 @@ export const loader = async ({ request }) => {
       products: data?.products?.nodes || [],
       previewError: errors?.length ? "Products could not be loaded for this preview." : null,
       shop: session.shop,
+      // eslint-disable-next-line no-undef
       apiKey: process.env.SHOPIFY_API_KEY || "",
     };
   } catch {
@@ -50,6 +58,7 @@ export const loader = async ({ request }) => {
       products: [],
       previewError: "Products could not be loaded for this preview.",
       shop: session.shop,
+      // eslint-disable-next-line no-undef
       apiKey: process.env.SHOPIFY_API_KEY || "",
     };
   }
@@ -74,7 +83,10 @@ function formatMoney(money) {
 
 export default function Index() {
   const { products, previewError, shop, apiKey } = useLoaderData();
+  // The layout route already resolved the plan, so don't check billing twice.
+  const { plan, syncError } = useRouteLoaderData("routes/app") ?? {};
   const deepLink = `https://${shop}/admin/themes/current/editor?template=index&addAppBlockId=${apiKey}/product-ticker`;
+  const isPro = plan === PRO;
   const realProducts = products.map((product, index) => {
     const price = product.priceRangeV2?.minVariantPrice;
     const compareAt = product.compareAtPriceRange?.minVariantCompareAtPrice;
@@ -296,6 +308,25 @@ export default function Index() {
             <p className="pdt-highlight-desc">The ticker pauses when a customer hovers over it, giving them time to read product names and prices comfortably.</p>
           </div>
         </div>
+      </s-section>
+
+      {/* ── Aside: Plan ── */}
+      <s-section slot="aside" heading={isPro ? "Pro plan" : "Free plan"}>
+        {syncError && (
+          <s-banner tone="warning" heading="Plan not synced to your storefront">
+            <s-paragraph>
+              The ticker may still be using the old limit. {syncError}
+            </s-paragraph>
+          </s-banner>
+        )}
+        <s-paragraph>
+          {isPro
+            ? `Your ticker shows up to ${PRO_PRODUCT_LIMIT} products — the maximum this app supports.`
+            : `Your ticker shows up to ${FREE_PRODUCT_LIMIT} products. Pro raises that to ${PRO_PRODUCT_LIMIT}, plus ${PRO_STORY_LIMIT} story circles, from $${PRO_MONTHLY_PRICE_USD} a month.`}
+        </s-paragraph>
+        <s-link href="/app/pricing">
+          {isPro ? "Manage subscription →" : "See Pro pricing →"}
+        </s-link>
       </s-section>
 
       {/* ── Aside: Quick Steps ── */}

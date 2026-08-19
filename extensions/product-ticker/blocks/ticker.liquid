@@ -1,4 +1,17 @@
 {%- liquid
+  # Free/Pro gate. The app mirrors this flag to both the app installation and the
+  # shop's $app namespace, so read whichever one Liquid exposes.
+  # Anything other than 'pro' — including a missing value — is treated as free.
+  assign ticker_plan = app.metafields.product_ticker.plan.value
+  if ticker_plan == blank
+    assign ticker_plan = shop.metafields["$app"].plan.value
+  endif
+  assign ticker_plan = ticker_plan | default: 'free'
+  assign product_limit = 10
+  if ticker_plan == 'pro'
+    assign product_limit = 50
+  endif
+
   assign speed       = block.settings.speed | default: 35
   assign show_price  = block.settings.show_price
   assign col         = block.settings.collection
@@ -81,7 +94,7 @@
     {%- if col == blank or col.handle == blank -%}
       <span class="pdt-ticker__empty">Select a collection to show products.</span>
     {%- else -%}
-      {%- for product in col.products limit: 50 -%}
+      {%- for product in col.products limit: product_limit -%}
         {%- assign price_var = product.selected_or_first_available_variant -%}
         {%- assign compare_price = price_var.compare_at_price -%}
         <div class="pdt-ticker__card" data-product-handle="{{ product.handle }}">
@@ -117,6 +130,17 @@
     {%- endif -%}
   </div>
   </div>
+
+  {%- comment -%}
+    Upgrade prompt for merchants only. request.design_mode is true inside the
+    theme editor and false on the live storefront, so shoppers never see this.
+  {%- endcomment -%}
+  {%- if request.design_mode and ticker_plan != 'pro' and col != blank and col.products_count > product_limit -%}
+    <div class="pdt-ticker__upsell">
+      Showing {{ product_limit }} of {{ col.products_count }} products.
+      Upgrade to Pro in the Product Ticker app to show up to 50.
+    </div>
+  {%- endif -%}
 </div>
 
 <script src="{{ 'product-ticker.js' | asset_url }}" defer></script>

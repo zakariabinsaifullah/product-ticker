@@ -43,6 +43,21 @@
   to   { transform: translateX(-50%); }
 }
 
+/* ── Theme editor only: free plan upgrade prompt ── */
+.pdt-ticker__upsell {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  border: 1px solid #e0d2a8;
+  border-radius: 8px;
+  background: #fdf6e3;
+  color: #7a5c00;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* ── Card: image → title → (price + button) ── */
 /* width set by JS based on visible_products setting */
 .pdt-ticker__card {

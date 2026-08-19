@@ -1,0 +1,217 @@
+{%- liquid
+  # The app mirrors its config to two owners because Shopify's docs don't pin
+  # down which one Liquid exposes. Try each, remember which won, and the losing
+  # branch can be deleted once the storefront confirms it.
+  assign source = 'none'
+
+  assign stories = app.metafields.product_ticker.stories.value
+  if stories != blank
+    assign source = 'app.metafields'
+  endif
+
+  if stories == blank
+    assign stories = shop.metafields["$app"].stories.value
+    if stories != blank
+      assign source = 'shop.metafields["$app"]'
+    endif
+  endif
+
+  assign ticker_plan = app.metafields.product_ticker.plan.value
+  if ticker_plan == blank
+    assign ticker_plan = shop.metafields["$app"].plan.value
+  endif
+  assign ticker_plan = ticker_plan | default: 'free'
+
+  # Tally why stories get skipped so the theme editor can say something useful
+  # instead of dumping raw records at the merchant.
+  assign count_processing = 0
+  assign count_novideo = 0
+  for entry in stories
+    if entry.video == blank
+      if entry.fileId == blank
+        assign count_novideo = count_novideo | plus: 1
+      else
+        assign count_processing = count_processing | plus: 1
+      endif
+    endif
+  endfor
+
+  # Capped at 20 on purpose: all_products resolves at most 20 handles per page.
+  assign story_limit = 4
+  if ticker_plan == 'pro'
+    assign story_limit = 20
+  endif
+
+  assign ring_color   = block.settings.ring_color | default: '#d62976'
+  assign avatar_size  = block.settings.avatar_size | default: 76
+  assign show_titles  = block.settings.show_titles
+  assign heading      = block.settings.heading
+  assign pad_top      = block.settings.padding_top | default: 0
+  assign pad_bottom   = block.settings.padding_bottom | default: 0
+-%}
+
+{{ 'story-slider.css' | asset_url | stylesheet_tag }}
+
+<div
+  class="pdt-stories"
+  id="pdt-stories-{{ block.id }}"
+  style="
+    --pdt-story-ring: {{ ring_color }};
+    --pdt-story-size: {{ avatar_size }}px;
+    --pdt-story-pad-top: {{ pad_top }}px;
+    --pdt-story-pad-bottom: {{ pad_bottom }}px;
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- if heading != blank -%}
+    <h2 class="pdt-stories__heading">{{ heading }}</h2>
+  {%- endif -%}
+
+  {%- assign rendered = 0 -%}
+  <div class="pdt-stories__rail">
+    {%- for story in stories -%}
+      {%- if rendered >= story_limit -%}{%- break -%}{%- endif -%}
+
+      {%- comment -%} Skip stories whose video is still transcoding or failed. {%- endcomment -%}
+      {%- if story.video == blank -%}{%- continue -%}{%- endif -%}
+
+      {%- assign product = all_products[story.handle] -%}
+      {%- if product == blank or product.handle == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign rendered = rendered | plus: 1 -%}
+      {%- assign story_variant = product.selected_or_first_available_variant -%}
+      {%- comment -%}
+        Some themes inject markup through money_format, which would break an
+        attribute, so strip it before escaping.
+      {%- endcomment -%}
+      {%- assign story_price = product.price | money | strip_html | escape -%}
+
+      <button
+        type="button"
+        class="pdt-stories__item"
+        data-pdt-story
+        data-video="{{ story.video | escape }}"
+        data-title="{{ product.title | escape }}"
+        data-url="{{ product.url }}"
+        data-price="{{ story_price }}"
+        data-image="{% if product.featured_media %}{{ product.featured_media | image_url: width: 200 }}{% endif %}"
+        data-variant="{{ story_variant.id }}"
+        data-available="{% if story_variant and story_variant.available %}1{% else %}0{% endif %}"
+        aria-label="{{ product.title | escape }}"
+      >
+        <span class="pdt-stories__ring">
+          {%- if product.featured_media -%}
+            {{ product.featured_media | image_url: width: 300 | image_tag: loading: 'lazy', class: 'pdt-stories__avatar', alt: product.title }}
+          {%- elsif story.poster != blank -%}
+            <img class="pdt-stories__avatar" src="{{ story.poster }}" alt="{{ product.title | escape }}" loading="lazy">
+          {%- else -%}
+            <span class="pdt-stories__avatar pdt-stories__avatar--empty">{{ product.title | slice: 0, 1 }}</span>
+          {%- endif -%}
+        </span>
+        {%- if show_titles -%}
+          <span class="pdt-stories__name">{{ product.title }}</span>
+        {%- endif -%}
+      </button>
+    {%- endfor -%}
+  </div>
+
+  {%- if rendered == 0 and request.design_mode -%}
+    <div class="pdt-stories__empty">
+      {%- if stories == blank -%}
+        <p><strong>No stories yet.</strong></p>
+        <p>
+          Open the Product Ticker app, go to <strong>Story Slider</strong>, add a
+          product and upload a video.
+        </p>
+      {%- else -%}
+        <p><strong>Nothing to show here yet.</strong></p>
+        {%- if count_processing > 0 -%}
+          <p>
+            {{ count_processing }} video{% if count_processing > 1 %}s are{% else %} is{% endif %}
+            still being processed by Shopify. This usually takes under a minute.
+            Keep the app's Story Slider page open — it checks automatically and the
+            {% if count_processing > 1 %}stories{% else %}story{% endif %} will appear here once ready.
+          </p>
+        {%- endif -%}
+        {%- if count_novideo > 0 -%}
+          <p>
+            {{ count_novideo }} stor{% if count_novideo > 1 %}ies have{% else %}y has{% endif %}
+            no video yet. Upload one in the app to make
+            {% if count_novideo > 1 %}them{% else %}it{% endif %} show up.
+          </p>
+        {%- endif -%}
+        <details class="pdt-stories__details">
+          <summary>Technical details</summary>
+          <pre class="pdt-stories__debug">source: {{ source }}
+{{ stories | json }}</pre>
+        </details>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+<script src="{{ 'story-slider.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Story Slider",
+  "target": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Stories are managed in the Product Ticker app, under Story Slider."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the stories"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_titles",
+      "label": "Show product name under each circle",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "avatar_size",
+      "label": "Circle Size",
+      "min": 56,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "color",
+      "id": "ring_color",
+      "label": "Ring Color",
+      "default": "#d62976"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ]
+}
+{% endschema %}
